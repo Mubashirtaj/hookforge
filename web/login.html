@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f8fc">
+  <title>Sign in | HookForge</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <a class="login-brand" href="/" aria-label="HookForge home">
+      <svg width="40" height="40" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="hookGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4F46E5"/>
+            <stop offset="100%" stop-color="#2563EB"/>
+          </linearGradient>
+        </defs>
+        <rect width="36" height="36" rx="9" fill="url(#hookGrad)"/>
+        <circle cx="12" cy="12" r="2.6" fill="#FFFFFF"/>
+        <circle cx="24" cy="12" r="2.6" fill="#93C5FD"/>
+        <circle cx="18" cy="24" r="3" fill="#FFFFFF"/>
+        <path d="M13.8 14L16.5 21.5M22.2 14L19.5 21.5M14.6 12H21.4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="login-brand-copy"><strong>Hook<span>Forge</span></strong><small>BY MUBILABS</small></span>
+    </a>
+
+    <section class="login-card">
+      <div class="login-lock" aria-hidden="true">⌑</div>
+      <p class="eyebrow">ADMIN WORKSPACE</p>
+      <h1>Welcome back</h1>
+      <p class="login-description">Sign in to manage your projects and webhook endpoints.</p>
+
+      <form id="login-form">
+        <label for="password">Admin password</label>
+        <div class="password-field">
+          <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required autofocus>
+          <button id="toggle-password" class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+        </div>
+        <div id="login-error" class="form-error login-error hidden" role="alert"></div>
+        <button id="login-button" class="button button-primary login-submit" type="submit">Sign in</button>
+      </form>
+
+      <p class="login-security"><span aria-hidden="true">●</span> Protected admin access</p>
+    </section>
+
+    <a class="login-website" href="https://mubashirtaj.dev/" target="_blank" rel="noopener noreferrer">MUBILABS <span>↗</span></a>
+  </main>
+  <script>
+    const form = document.getElementById("login-form");
+    const passwordInput = document.getElementById("password");
+    const errorBox = document.getElementById("login-error");
+    const loginButton = document.getElementById("login-button");
+    const toggleButton = document.getElementById("toggle-password");
+
+    toggleButton.addEventListener("click", () => {
+      const showing = passwordInput.type === "password";
+      passwordInput.type = showing ? "text" : "password";
+      toggleButton.textContent = showing ? "Hide" : "Show";
+      toggleButton.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+      toggleButton.setAttribute("aria-pressed", String(showing));
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorBox.classList.add("hidden");
+      loginButton.disabled = true;
+      loginButton.textContent = "Signing in…";
+
+      try {
+        const response = await fetch("/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: passwordInput.value })
+        });
+        if (response.status === 401) throw new Error("Incorrect password. Please try again.");
+        if (!response.ok) throw new Error("Unable to sign in right now. Please try again.");
+        window.location.assign("/");
+      } catch (error) {
+        errorBox.textContent = error.message || "Unable to sign in. Please try again.";
+        errorBox.classList.remove("hidden");
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Sign in";
+      }
+    });
+  </script>
+</body>
+</html>

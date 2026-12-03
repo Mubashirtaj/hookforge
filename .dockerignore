@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+!.env.example
+/bin
+/dist
+/data
+*.db
+*.db-shm
+*.db-wal
+*_test.go
+SECURITY-REVIEW.md

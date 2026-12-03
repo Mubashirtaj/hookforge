@@ -1,0 +1,15 @@
+.project-design.
+
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+
+.env
+.env.*
+!.env.example
+/data/*.db
+/data/*.db-shm
+/data/*.db-wal
+SECURITY-REVIEW.md

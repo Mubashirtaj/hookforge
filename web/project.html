@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project | Webhook Engine</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="project">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <a class="brand-home" href="/" aria-label="HookForge dashboard">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="hookGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4F46E5"/>
+              <stop offset="100%" stop-color="#2563EB"/>
+            </linearGradient>
+          </defs>
+          <rect width="36" height="36" rx="9" fill="url(#hookGrad)"/>
+          <circle cx="12" cy="12" r="2.6" fill="#FFFFFF"/>
+          <circle cx="24" cy="12" r="2.6" fill="#93C5FD"/>
+          <circle cx="18" cy="24" r="3" fill="#FFFFFF"/>
+          <path d="M13.8 14L16.5 21.5M22.2 14L19.5 21.5M14.6 12H21.4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+          <span class="brand-copy"><span class="brand-name">Hook<span>Forge</span></span></span>
+        </a>
+        <a class="brand-tagline" href="https://mubashirtaj.dev/" target="_blank" rel="noopener noreferrer">BY MUBILABS ↗</a>
+      </div>
+      <div class="sidebar-label">WORKSPACE</div>
+      <a class="sidebar-link" href="/">⌂ <span>Overview</span></a>
+      <div class="sidebar-label projects-label">PROJECTS <span id="project-count">0</span></div>
+      <nav id="project-list" class="project-list" aria-label="Projects"></nav>
+      <div class="sidebar-bottom">
+        <div class="avatar">A</div><div class="admin-label"><strong>Admin</strong><span>Workspace owner</span></div>
+        <button class="icon-button" id="logout-button" aria-label="Log out" title="Log out">↗</button>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar"><div><a class="breadcrumb" href="/">Workspace</a><span class="breadcrumb-separator">/</span><strong id="project-breadcrumb">Project</strong></div><span class="status-pill"><span></span> Active</span></header>
+      <section class="page-content">
+        <div id="project-error" class="error-banner hidden" role="alert"></div>
+        <div class="welcome-row project-title-row">
+          <div><p class="eyebrow">PROJECT</p><h1 id="project-title">Loading project…</h1><p id="project-description" class="muted"></p></div>
+          <button id="delete-project-button" class="button button-danger">Delete project</button>
+        </div>
+        <div class="project-meta"><span>Project ID</span><code id="project-id"></code></div>
+        <div class="overview-grid project-stats">
+          <article class="stat-card"><div class="stat-icon blue-icon">↗</div><div><span class="stat-label">Endpoints</span><strong id="project-endpoint-count">0</strong></div></article>
+          <article class="stat-card"><div class="stat-icon green-icon">◉</div><div><span class="stat-label">Recent events</span><strong id="project-event-count">0</strong></div></article>
+          <article class="stat-card"><div class="stat-icon blue-icon">⟳</div><div><span class="stat-label">Recent jobs</span><strong id="project-job-count">0</strong></div></article>
+        </div>
+        <div class="section-heading endpoint-heading"><div><h2>Webhook endpoints</h2><p class="muted">Destinations that receive your project's events.</p></div><button id="open-endpoint-modal" class="button button-primary">＋ Add endpoint</button></div>
+        <div id="endpoint-list" class="endpoint-list"></div>
+        <div id="empty-endpoints" class="empty-state hidden"><div class="empty-icon">↗</div><h3>No endpoints configured</h3><p>Add a destination URL to start setting up webhook delivery.</p><button class="button button-primary" data-open-endpoint-modal>Add your first endpoint</button></div>
+        <div class="section-heading activity-heading"><div><h2>Recent events</h2><p class="muted">Latest events received by this project.</p></div><button id="load-more-events" class="button button-secondary hidden" type="button">Load more</button></div>
+        <div id="event-list" class="activity-list"></div>
+        <div id="empty-events" class="empty-state compact-empty hidden"><p>No events received yet.</p></div>
+        <div class="section-heading activity-heading"><div><h2>Delivery jobs</h2><p class="muted">One job is created for every matching active endpoint.</p></div></div>
+        <div id="job-list" class="activity-list"></div>
+        <div id="empty-jobs" class="empty-state compact-empty hidden"><p>No delivery jobs yet.</p></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="endpoint-modal" class="modal">
+    <form id="endpoint-form" class="modal-card">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+      <p class="eyebrow">WEBHOOK DESTINATION</p><h2>Add an endpoint</h2><p class="muted">Choose where this project should send its events.</p>
+      <label for="endpoint-url">Destination URL</label><input id="endpoint-url" type="url" required placeholder="https://api.example.com/webhooks">
+      <label for="event-types">Event types <span class="optional">(comma separated, or * for all)</span></label><input id="event-types" placeholder="order.created, order.updated">
+      <div id="endpoint-form-error" class="form-error hidden" role="alert"></div>
+      <div class="modal-actions"><button type="button" class="button button-secondary" data-close-modal>Cancel</button><button id="create-endpoint-button" class="button button-primary" type="submit">Add endpoint</button></div>
+    </form>
+  </dialog>
+  <dialog id="edit-endpoint-modal" class="modal">
+    <form id="edit-endpoint-form" class="modal-card">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+      <p class="eyebrow">WEBHOOK DESTINATION</p><h2>Edit endpoint</h2><p class="muted">Update its destination URL or subscribed event types.</p>
+      <input id="edit-endpoint-id" type="hidden">
+      <label for="edit-endpoint-url">Destination URL</label><input id="edit-endpoint-url" type="url" required>
+      <label for="edit-event-types">Event types <span class="optional">(comma separated, or * for all)</span></label><input id="edit-event-types" placeholder="order.created, order.updated">
+      <div id="edit-endpoint-error" class="form-error hidden" role="alert"></div>
+      <div class="modal-actions"><button type="button" class="button button-secondary" data-close-modal>Cancel</button><button id="save-endpoint-button" class="button button-primary" type="submit">Save changes</button></div>
+    </form>
+  </dialog>
+  <dialog id="secret-modal" class="modal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+      <div class="success-icon">✓</div><p class="eyebrow">ENDPOINT CREATED</p><h2>Copy the signing secret</h2>
+      <p class="muted">This secret is shown only once. Use it to verify webhook signatures.</p>
+      <label for="new-endpoint-secret">Signing secret</label><div class="copy-field"><input id="new-endpoint-secret" readonly><button id="copy-endpoint-secret" class="button button-secondary" type="button">Copy</button></div>
+      <div class="modal-actions"><button class="button button-primary" data-close-modal>Done</button></div>
+    </div>
+  </dialog>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

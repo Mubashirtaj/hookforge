@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects | Webhook Engine</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="dashboard">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <a class="brand-home" href="/" aria-label="HookForge dashboard">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="hookGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4F46E5"/>
+              <stop offset="100%" stop-color="#2563EB"/>
+            </linearGradient>
+          </defs>
+          <rect width="36" height="36" rx="9" fill="url(#hookGrad)"/>
+          <circle cx="12" cy="12" r="2.6" fill="#FFFFFF"/>
+          <circle cx="24" cy="12" r="2.6" fill="#93C5FD"/>
+          <circle cx="18" cy="24" r="3" fill="#FFFFFF"/>
+          <path d="M13.8 14L16.5 21.5M22.2 14L19.5 21.5M14.6 12H21.4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+          <span class="brand-copy"><span class="brand-name">Hook<span>Forge</span></span></span>
+        </a>
+        <a class="brand-tagline" href="https://mubashirtaj.dev/" target="_blank" rel="noopener noreferrer">BY MUBILABS ↗</a>
+      </div>
+      <div class="sidebar-label">WORKSPACE</div>
+      <button class="button button-primary sidebar-new" data-open-project-modal>＋ New project</button>
+      <div class="sidebar-label projects-label">PROJECTS <span id="project-count">0</span></div>
+      <nav id="project-list" class="project-list" aria-label="Projects"></nav>
+      <div class="sidebar-bottom">
+        <div class="avatar">A</div>
+        <div class="admin-label"><strong>Admin</strong><span>Workspace owner</span></div>
+        <button class="icon-button" id="logout-button" aria-label="Log out" title="Log out">↗</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div><span class="breadcrumb">Workspace</span><span class="breadcrumb-separator">/</span><strong>Overview</strong></div><span class="status-pill"><span></span> All systems operational</span></header>
+      <section class="page-content">
+        <div class="welcome-row">
+          <div><p class="eyebrow">YOUR WORKSPACE</p><h1>Projects</h1><p class="muted">Manage webhook destinations and API keys in one place.</p></div>
+          <button class="button button-primary" data-open-project-modal>＋ Create project</button>
+        </div>
+        <div class="overview-grid">
+          <article class="stat-card"><div class="stat-icon blue-icon">◈</div><div><span class="stat-label">Total projects</span><strong id="total-projects">—</strong></div></article>
+          <article class="stat-card"><div class="stat-icon green-icon">↗</div><div><span class="stat-label">Configured endpoints</span><strong id="total-endpoints">—</strong></div></article>
+        </div>
+        <div class="section-heading"><div><h2>All projects</h2><p class="muted">Select a project to configure its webhook endpoints.</p></div></div>
+        <div id="project-cards" class="project-grid"></div>
+        <div id="empty-projects" class="empty-state hidden"><div class="empty-icon">◈</div><h3>No projects yet</h3><p>Create your first project to get an API key and configure webhook endpoints.</p><button class="button button-primary" data-open-project-modal>Create your first project</button></div>
+        <div id="page-error" class="error-banner hidden" role="alert"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="project-modal" class="modal">
+    <form id="project-form" class="modal-card">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+      <p class="eyebrow">GET STARTED</p><h2>Create a project</h2><p class="muted">Each project has its own isolated API key.</p>
+      <label for="project-name">Project name</label><input id="project-name" name="name" maxlength="100" required placeholder="e.g. Production API">
+      <label for="project-description">Description <span class="optional">(optional)</span></label><textarea id="project-description" name="description" rows="3" maxlength="500" placeholder="What is this project for?"></textarea>
+      <div id="project-form-error" class="form-error hidden" role="alert"></div>
+      <div class="modal-actions"><button type="button" class="button button-secondary" data-close-modal>Cancel</button><button id="create-project-button" class="button button-primary" type="submit">Create project</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="key-modal" class="modal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+      <div class="success-icon">✓</div><p class="eyebrow">PROJECT CREATED</p><h2>Copy your API key</h2>
+      <p class="muted">This key is shown only once. Save it somewhere secure before closing this window.</p>
+      <label for="new-api-key">API key</label><div class="copy-field"><input id="new-api-key" readonly><button id="copy-api-key" class="button button-secondary" type="button">Copy</button></div>
+      <div class="modal-actions"><button class="button button-primary" data-close-modal>Done</button></div>
+    </div>
+  </dialog>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
